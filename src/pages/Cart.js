@@ -41,8 +41,34 @@ function Cart({ cart, updateQty, removeFromCart, clearCart }) {
     setShowForm(true);
   };
 
-  const handleFormSubmit = () => {
+  const handleFormSubmit = async (e) => {
     setIsSubmitting(true);
+
+    // Also send to backend API
+    try {
+      const API_URL = process.env.REACT_APP_API_URL || 'http://localhost:5000/api';
+      await fetch(`${API_URL}/orders`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          customerName: formData.name,
+          phone: formData.phone,
+          address: formData.address,
+          pincode: formData.pincode,
+          products: cart.map(item => ({
+            name: item.name,
+            price: item.price,
+            quantity: item.qty
+          })),
+          subtotal: cartSubtotal,
+          gst: gstAmount,
+          total: cartTotal
+        })
+      });
+    } catch (error) {
+      console.log('Backend API error (Google Form still submitted):', error);
+    }
+
     setTimeout(() => {
       setIsSubmitting(false);
       setOrderSuccess(true);
