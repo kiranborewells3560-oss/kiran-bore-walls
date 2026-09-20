@@ -46,7 +46,7 @@ function Cart({ cart, updateQty, removeFromCart, clearCart }) {
 
     // Also send to backend API
     try {
-      const API_URL = process.env.REACT_APP_API_URL || 'http://localhost:5000/api';
+      const API_URL = 'https://kiran-backend.vercel.app/api';
       await fetch(`${API_URL}/orders`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
