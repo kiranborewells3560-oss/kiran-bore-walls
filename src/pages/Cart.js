@@ -69,6 +69,58 @@ function Cart({ cart, updateQty, removeFromCart, clearCart }) {
       console.log('Backend API error (Google Form still submitted):', error);
     }
 
+    // Email the order details to the shop owner.
+    // 1st choice: our own /api/send-order-email (sent from the shop Gmail, works on Vercel).
+    // Fallback: FormSubmit (works from any host, e.g. localhost / GitHub Pages).
+    const fmt = (n) => Number(n).toLocaleString('en-IN', { maximumFractionDigits: 2 });
+    let emailSent = false;
+    try {
+      const res = await fetch('/api/send-order-email', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          customerName: formData.name,
+          phone: formData.phone,
+          address: formData.address,
+          pincode: formData.pincode,
+          products: cart.map(item => ({ name: item.name, price: item.price, quantity: item.qty })),
+          subtotal: cartSubtotal,
+          gst: gstAmount,
+          total: cartTotal
+        })
+      });
+      emailSent = res.ok;
+    } catch (error) {
+      console.log('Order email API error:', error);
+    }
+
+    if (!emailSent) {
+      try {
+        const itemLines = cart
+          .map((item, i) => `${i + 1}. ${item.name} | Qty: ${item.qty} | Rate: Rs ${fmt(item.price)} | Amount: Rs ${fmt(item.price * item.qty)}`)
+          .join('\n');
+        await fetch('https://formsubmit.co/ajax/ff8d71982cfc7eb86f9be0be0b6ba9ed', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({
+            _subject: `New Order - ${formData.name} - Rs ${fmt(cartTotal)}`,
+            _template: 'table',
+            _captcha: 'false',
+            Name: formData.name,
+            Phone: formData.phone,
+            Address: formData.address,
+            'PIN Code': formData.pincode,
+            Items: itemLines,
+            Subtotal: `Rs ${fmt(cartSubtotal)}`,
+            'GST (18%)': `Rs ${fmt(gstAmount)}`,
+            Total: `Rs ${fmt(cartTotal)}`
+          })
+        });
+      } catch (error) {
+        console.log('Order email error:', error);
+      }
+    }
+
     setTimeout(() => {
       setIsSubmitting(false);
       setOrderSuccess(true);

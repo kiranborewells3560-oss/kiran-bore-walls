@@ -9,7 +9,7 @@ function ProductDetail({ cart, addToCart, removeFromCart }) {
   const [qty, setQty] = useState(1);
   const [selectedImage, setSelectedImage] = useState(0);
   const [showVideo, setShowVideo] = useState(false);
-  const [selectedMeters, setSelectedMeters] = useState(100);
+  const [selectedMeters, setSelectedMeters] = useState(150);
   const [selectedSize, setSelectedSize] = useState('1.25');
   const [selectedSpannerSize, setSelectedSpannerSize] = useState('27');
   const [selectedCutterSize, setSelectedCutterSize] = useState('2');
@@ -38,14 +38,12 @@ function ProductDetail({ cart, addToCart, removeFromCart }) {
     .filter(p => p.category === product.category && p.id !== product.id)
     .slice(0, 4);
 
-  const cableFullSetPrices = {
-    100: 18000,
-    150: 20750,
-    200: 23800,
-    250: 26850,
-    300: 30000,
-    400: 35800
-  };
+  // Cable Wire Full Set: sum of included items + cable per meter
+  const round2 = (n) => Math.round(n * 100) / 100;
+  const fmt = (n) => n.toLocaleString('en-IN', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+  const setItemsTotal = product.setItems ? round2(product.setItems.reduce((sum, i) => sum + i.price, 0)) : 0;
+  const cableFullSetPrice = (meters) => round2(setItemsTotal + product.cablePerMeter * meters);
+  const cableMeterOptions = [100, 150, 200, 250, 300, 400];
 
   const collarPrices = { '4': 3000, '5': 4000, '6': 5000 };
   const casingLockPrices = { '5': 3500, '6': 3500, '7': 3800, '8': 4000 };
@@ -67,8 +65,8 @@ function ProductDetail({ cart, addToCart, removeFromCart }) {
         ...product,
         id: `35-${selectedMeters}`,
         name: `Cable Wire Full Set (${selectedMeters} mtr)`,
-        price: cableFullSetPrices[selectedMeters],
-        mrp: Math.round(cableFullSetPrices[selectedMeters] * 1.1)
+        price: cableFullSetPrice(selectedMeters),
+        mrp: Math.round(cableFullSetPrice(selectedMeters) * 1.1)
       };
       addToCart(cableSetProduct);
     } else if (product.id === 10) {
@@ -129,7 +127,9 @@ function ProductDetail({ cart, addToCart, removeFromCart }) {
     navigate('/cart');
   };
 
-  const discount = Math.round((1 - product.price / product.mrp) * 100);
+  const displayPrice = product.id === 35 ? cableFullSetPrice(selectedMeters) : product.price;
+  const displayMrp = product.id === 35 ? Math.round(displayPrice * 1.1) : product.mrp;
+  const discount = Math.round((1 - displayPrice / displayMrp) * 100);
 
   return (
     <div className="product-detail-page">
@@ -223,8 +223,8 @@ function ProductDetail({ cart, addToCart, removeFromCart }) {
             </div>
 
             <div className="product-detail-price">
-              <span className="current-price">₹{product.price.toLocaleString()}</span>
-              <span className="original-price">₹{product.mrp.toLocaleString()}</span>
+              <span className="current-price">₹{product.id === 35 ? fmt(displayPrice) : displayPrice.toLocaleString()}</span>
+              <span className="original-price">₹{displayMrp.toLocaleString()}</span>
               <span className="discount-badge">{discount}% off</span>
             </div>
             <p className="gst-info">+ 18% GST applicable</p>
@@ -250,22 +250,38 @@ function ProductDetail({ cart, addToCart, removeFromCart }) {
               </div>
             )}
 
-            {/* Meter selector for Cable Wire Full Set */}
+            {/* Items included + cable meter selector for Cable Wire Full Set */}
             {product.id === 35 && (
-              <div className="meter-selector">
-                <label>Select Package:</label>
-                <select
-                  value={selectedMeters}
-                  onChange={(e) => setSelectedMeters(Number(e.target.value))}
-                  className="meter-dropdown"
-                >
-                  <option value={100}>100 mtr cable with full set - ₹18,000</option>
-                  <option value={150}>150 mtr cable with full set - ₹20,750</option>
-                  <option value={200}>200 mtr cable with full set - ₹23,800</option>
-                  <option value={250}>250 mtr cable with full set - ₹26,850</option>
-                  <option value={300}>300 mtr cable with full set - ₹30,000</option>
-                  <option value={400}>400 mtr cable with full set - ₹35,800</option>
-                </select>
+              <div className="set-builder">
+                <h3>What's in the set</h3>
+                <ul className="set-items">
+                  {product.setItems.map(item => (
+                    <li key={item.name} className="set-item">
+                      <img src={item.image} alt={item.name} />
+                      <span className="set-item-name">{item.name}</span>
+                      <span className="set-item-price">₹{fmt(item.price)}</span>
+                    </li>
+                  ))}
+                  <li className="set-item">
+                    <img src={product.cableImage} alt="Camera Cable" />
+                    <span className="set-item-name">Camera Cable ({selectedMeters} mtr × ₹{product.cablePerMeter})</span>
+                    <span className="set-item-price">₹{fmt(product.cablePerMeter * selectedMeters)}</span>
+                  </li>
+                </ul>
+                <div className="meter-selector">
+                  <label>Select Cable Length:</label>
+                  <select
+                    value={selectedMeters}
+                    onChange={(e) => setSelectedMeters(Number(e.target.value))}
+                    className="meter-dropdown"
+                  >
+                    {cableMeterOptions.map(m => (
+                      <option key={m} value={m}>{m} meters - ₹{fmt(product.cablePerMeter * m)}</option>
+                    ))}
+                  </select>
+                  <p className="meter-info">Cable: ₹{product.cablePerMeter} per meter</p>
+                </div>
+                <div className="set-total">Total: ₹{fmt(displayPrice)}</div>
               </div>
             )}
 

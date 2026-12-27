@@ -2523,3 +2523,13 @@ body {
     font-size: 28px;
   }
 }
+
+/* Cable Wire Full Set builder */
+.set-builder { margin: 16px 0; }
+.set-builder h3 { margin: 0 0 8px; font-size: 16px; }
+.set-items { list-style: none; margin: 0 0 12px; padding: 0; }
+.set-item { display: flex; align-items: center; gap: 12px; padding: 8px 0; border-bottom: 1px solid #eee; }
+.set-item img { width: 56px; height: 56px; object-fit: contain; border: 1px solid #eee; border-radius: 6px; background: #fff; }
+.set-item-name { flex: 1; font-size: 14px; }
+.set-item-price { font-weight: 600; white-space: nowrap; }
+.set-total { font-size: 18px; font-weight: 700; margin-top: 8px; }

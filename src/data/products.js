@@ -157,6 +157,30 @@ export const products = [
 
   // B Series - Camera & Electronics
   {
+    id: 35,
+    name: 'Cable Wire Full Set',
+    category: 'typeB',
+    subcategory: 'Cables',
+    price: 17500,
+    mrp: 19000,
+    image: '/images/B16.jpg',
+    desc: 'Complete cable wire set with all accessories',
+    rating: 4.8,
+    images: ['/images/B16.jpg', '/images/B12.jpg', '/images/B13.jpg', '/images/B14.jpg', '/images/B11.jpg', '/images/B15.jpg', '/images/B17.jpg'],
+    // Items included in the full set (cable is priced per meter, chosen by the customer)
+    setItems: [
+      { name: 'Cable Reel Stand', price: 2203.39, image: '/images/B12.jpg' },
+      { name: 'Video Capture Adapter', price: 1016.95, image: '/images/B13.jpg' },
+      { name: 'Camera with LED Light', price: 2542.37, image: '/images/B14.jpg' },
+      { name: 'Battery with Charger', price: 2118.64, image: '/images/B11.jpg' },
+      { name: 'TV / Monitor', price: 2203.39, image: '/images/B15.jpg' }
+    ],
+    cablePerMeter: 50,
+    cableImage: '/images/B17.jpg',
+    video: null,
+    soldOut: false
+  },
+  {
     id: 13,
     name: 'Camera 5MP HD Waterproof',
     category: 'typeB',
@@ -203,7 +227,7 @@ export const products = [
     name: 'Cable Stand for Rolling',
     category: 'typeB',
     subcategory: 'Accessories',
-    price: 2500,
+    price: 2203.39,
     mrp: 3000,
     image: '/images/B4.jpg',
     desc: 'Stand for cable rolling with slipping ring',
@@ -245,7 +269,7 @@ export const products = [
     name: 'Camera Cable (per meter)',
     category: 'typeB',
     subcategory: 'Cables',
-    price: 60,
+    price: 50,
     mrp: 80,
     image: '/images/B7.jpg',
     desc: 'Camera cable with double coating, 3-wire, 6 mm, meter-marked',
@@ -259,7 +283,7 @@ export const products = [
     name: 'TV / Monitor',
     category: 'typeB',
     subcategory: 'Electronics',
-    price: 3000,
+    price: 2203.39,
     mrp: 3600,
     image: '/images/B8.jpg',
     desc: 'TV or monitor for camera viewing',
@@ -283,16 +307,16 @@ export const products = [
     soldOut: false
   },
   {
-    id: 35,
-    name: 'Cable Wire Full Set',
+    id: 45,
+    name: 'Battery',
     category: 'typeB',
-    subcategory: 'Cables',
-    price: 17500,
-    mrp: 19000,
-    image: '/images/B10.jpg',
-    desc: 'Complete cable wire set with all accessories',
-    rating: 4.8,
-    images: ['/images/B10.jpg'],
+    subcategory: 'Electronics',
+    price: 2118.64,
+    mrp: 2542,
+    image: '/images/B11.jpg',
+    desc: '12-volt battery with charger for camera system',
+    rating: 4.5,
+    images: ['/images/B11.jpg'],
     video: null,
     soldOut: false
   },
